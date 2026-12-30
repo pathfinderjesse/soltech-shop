@@ -84,12 +84,39 @@ class BookController extends Controller
         return $slug;
     }
 
+    // Display the edit form for an existing book
     function edit($slug) {
-        return view('books.edit', compact('slug'));
+        $book = Book::where('slug', $slug)->firstOrFail();
+        $categories = Category::orderBy('name')->get();
+        $publishers = Publisher::orderBy('name')->get();
+
+        return view('books.edit', compact('book', 'categories', 'publishers'));
     }
 
+    // Validate and update an existing book record
     function update($slug, Request $request) {
-        return 'Update Book: ' . $slug;
+        $book = Book::where('slug', $slug)->firstOrFail();
+
+        $data = $request->validate([
+            'title'          => 'required|string|max:255',
+            'author'         => 'required|string|max:255',
+            'isbn'           => 'nullable|string|max:20|unique:books,isbn,' . $book->id,
+            'price'          => 'required|numeric|min:0|max:999999.99',
+            'stock'          => 'required|integer|min:0',
+            'published_year' => 'nullable|integer|min:1450|max:' . (date('Y') + 1),
+            'description'    => 'required|string',
+            'category_id'    => 'required|exists:categories,id',
+            'publisher_id'   => 'required|exists:publishers,id',
+        ]);
+
+        // Regenerate unique slug only if the title changed
+        if ($data['title'] !== $book->title) {
+            $data['slug'] = $this->generateUniqueSlug($data['title'], $book->id);
+        }
+
+        $book->update($data);
+
+        return redirect()->route('books.index')->with('message', 'Book has been updated successfully.');
     }
 
     function destroy($slug) {
