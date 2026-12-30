@@ -98,6 +98,22 @@
 
         <main class="st-content">
           <div class="container-fluid px-0 px-xl-2" style="max-width: 1320px;">
+            {{-- Dismissible Flash Messages (shared across Books, Categories & Publishers) --}}
+         @if (session('message'))
+           <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+             <i class="bi bi-check-circle-fill fs-5"></i>
+             <div>{{ session('message') }}</div>
+             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+           </div>
+         @endif
+
+         @if (session('error'))
+           <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+             <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+             <div>{{ session('error') }}</div>
+             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+           </div>
+         @endif
             @yield('content')
           </div>
         </main>
