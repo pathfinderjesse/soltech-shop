@@ -1,0 +1,31 @@
+@if ($errors->any())
+  <div class="alert alert-danger rounded-3 border-0 mb-4" role="alert">
+    <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Please fix the highlighted fields:</div>
+    <ul class="mb-0 small ps-3">
+      @foreach ($errors->all() as $error)
+        <li>{{ $error }}</li>
+      @endforeach
+    </ul>
+  </div>
+@endif
+
+<div class="row g-3">
+  <div class="col-12">
+    <label for="name" class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+    <input type="text" id="name" name="name" value="{{ old('name', $category->name ?? '') }}" class="form-control @error('name') is-invalid @enderror" placeholder="e.g. Cloud Computing">
+    @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+  </div>
+  <div class="col-12">
+    <label for="description" class="form-label fw-semibold">Description <span class="text-secondary fw-normal">(Optional)</span></label>
+    <textarea id="description" name="description" rows="4" class="form-control @error('description') is-invalid @enderror" placeholder="Short summary of books in this category...">{{ old('description', $category->description ?? '') }}</textarea>
+    @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+  </div>
+</div>
+
+<hr class="st-divider my-4">
+<div class="d-flex justify-content-end gap-2">
+  <a href="{{ route('categories.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+  <button type="submit" class="btn btn-st-primary px-4">
+    <i class="bi bi-check2-circle me-1"></i> {{ isset($category) ? 'Update Category' : 'Save Category' }}
+  </button>
+</div>

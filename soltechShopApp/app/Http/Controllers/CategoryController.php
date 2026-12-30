@@ -2,36 +2,101 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
-    // Return the categories index view
+    // List all categories with book counts
     function index() {
-        return 'All Categories List';
+        $categories = Category::withCount('books')->orderBy('name')->get();
+
+        return view('categories.index', compact('categories'));
     }
 
+    // Show create category form
     function create() {
-        return 'Add New Category Form';
+        return view('categories.create');
     }
 
+    // Show a single category and its books
     function show($slug) {
-        return 'Category Details: ' . $slug;
+        $category = Category::where('slug', $slug)->firstOrFail();
+        $category->load(['books.publisher']);
+
+        return view('categories.show', compact('category'));
     }
 
+    // Validate and store a new category
     function store(Request $request) {
-        return 'Store Category';
+        $data = $request->validate([
+            'name'        => 'required|string|max:100',
+            'description' => 'nullable|string',
+        ]);
+
+        $data['slug'] = $this->generateUniqueSlug($data['name']);
+
+        Category::create($data);
+
+        return redirect()->route('categories.index')->with('message', 'Category has been added successfully.');
     }
 
+    // Show edit category form
     function edit($slug) {
-        return 'Edit Category: ' . $slug;
+        $category = Category::where('slug', $slug)->firstOrFail();
+
+        return view('categories.edit', compact('category'));
     }
 
+    // Validate and update an existing category
     function update($slug, Request $request) {
-        return 'Update Category: ' . $slug;
+        $category = Category::where('slug', $slug)->firstOrFail();
+
+        $data = $request->validate([
+            'name'        => 'required|string|max:100',
+            'description' => 'nullable|string',
+        ]);
+
+        if ($data['name'] !== $category->name) {
+            $data['slug'] = $this->generateUniqueSlug($data['name'], $category->id);
+        }
+
+        $category->update($data);
+
+        return redirect()->route('categories.index')->with('message', 'Category has been updated successfully.');
     }
 
+    // Delete a category (cascades to its books via DB foreign key)
     function destroy($slug) {
-        return 'Delete Category: ' . $slug;
+        $category = Category::where('slug', $slug)->firstOrFail();
+        $name = $category->name;
+        $category->delete();
+
+        return redirect()->route('categories.index')->with('message', '"' . $name . '" has been deleted successfully.');
+    }
+
+    // Generate a unique slug within the 120-character column limit
+    private function generateUniqueSlug($name, $ignoreId = null) {
+        $baseSlug = rtrim(substr(Str::slug($name), 0, 110), '-');
+        if ($baseSlug === '') {
+            $baseSlug = 'category';
+        }
+
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (
+            Category::where('slug', $slug)
+                ->when($ignoreId, function ($query) use ($ignoreId) {
+                    $query->where('id', '!=', $ignoreId);
+                })
+                ->exists()
+        ) {
+            $slug = $baseSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }
