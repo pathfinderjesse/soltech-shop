@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-  {{-- Live KPI Summary Strip --}}
+  {{-- Live Store-Wide KPI Summary Strip --}}
   <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
       <div class="st-kpi">
@@ -56,39 +56,74 @@
     <div class="st-card-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
       <div>
         <h2 class="h5 fw-bold mb-0 st-serif">Inventory List</h2>
-        <small class="text-secondary">Live records loaded from MySQL via Eloquent ORM.</small>
+        <small class="text-secondary">Search by title, author, or ISBN, and filter by category, publisher, or stock level.</small>
       </div>
-      <span class="st-badge st-badge-cat"><i class="bi bi-database-check"></i> {{ $totalTitles }} {{ Str::plural('record', $totalTitles) }}</span>
+      <span class="st-badge st-badge-cat">
+        <i class="bi bi-funnel"></i> {{ $books->total() }} {{ Str::plural('result', $books->total()) }}
+      </span>
     </div>
 
-    {{-- Filter Toolbar Preview (activated in Batch 4) --}}
-    <div class="p-3 border-bottom" style="border-color: var(--st-border) !important; background: #fbfaf6;">
-      <div class="row g-2">
-        <div class="col-12 col-md-4">
+    {{-- Live Search & Filter Toolbar (GET preserves filters in the URL) --}}
+    <form action="{{ route('books.index') }}" method="GET" class="p-3 border-bottom" style="border-color: var(--st-border) !important; background: #fbfaf6;">
+      <div class="row g-2 align-items-center">
+        <div class="col-12 col-lg-3">
           <div class="input-group">
             <span class="input-group-text bg-white border-end-0" style="border-color: #d8d1c2; border-radius: 10px 0 0 10px;">
               <i class="bi bi-search text-secondary"></i>
             </span>
-            <input type="text" class="form-control border-start-0" placeholder="Search title, author, or ISBN..." disabled>
+            <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="Title, author, or ISBN...">
           </div>
         </div>
-        <div class="col-6 col-md-3">
-          <select class="form-select" disabled>
-            <option>All Categories</option>
+        <div class="col-6 col-lg-2">
+          <select name="category_id" class="form-select">
+            <option value="">All Categories</option>
+            @foreach ($categories as $category)
+              <option value="{{ $category->id }}" {{ (string) request('category_id') === (string) $category->id ? 'selected' : '' }}>
+                {{ $category->name }}
+              </option>
+            @endforeach
           </select>
         </div>
-        <div class="col-6 col-md-3">
-          <select class="form-select" disabled>
-            <option>All Publishers</option>
+        <div class="col-6 col-lg-2">
+          <select name="publisher_id" class="form-select">
+            <option value="">All Publishers</option>
+            @foreach ($publishers as $publisher)
+              <option value="{{ $publisher->id }}" {{ (string) request('publisher_id') === (string) $publisher->id ? 'selected' : '' }}>
+                {{ $publisher->name }}
+              </option>
+            @endforeach
           </select>
         </div>
-        <div class="col-12 col-md-2">
-          <select class="form-select" disabled>
-            <option>Sort: Title A&ndash;Z</option>
+        <div class="col-6 col-lg-2">
+          <select name="stock" class="form-select">
+            <option value="">All Stock</option>
+            <option value="in" {{ request('stock') === 'in' ? 'selected' : '' }}>In Stock (&gt; 5)</option>
+            <option value="low" {{ request('stock') === 'low' ? 'selected' : '' }}>Low Stock (1&ndash;5)</option>
+            <option value="out" {{ request('stock') === 'out' ? 'selected' : '' }}>Out of Stock (0)</option>
           </select>
+        </div>
+        <div class="col-6 col-lg-2">
+          <select name="sort" class="form-select">
+            <option value="title_asc" {{ $sort === 'title_asc' ? 'selected' : '' }}>Title A&ndash;Z</option>
+            <option value="title_desc" {{ $sort === 'title_desc' ? 'selected' : '' }}>Title Z&ndash;A</option>
+            <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low&ndash;High</option>
+            <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High&ndash;Low</option>
+            <option value="stock_asc" {{ $sort === 'stock_asc' ? 'selected' : '' }}>Lowest Stock First</option>
+            <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Newest Added</option>
+          </select>
+        </div>
+        <div class="col-12 col-lg-1 d-flex gap-1">
+          <button type="submit" class="btn btn-st-primary flex-fill px-2" title="Apply filters" data-bs-toggle="tooltip">
+            <i class="bi bi-funnel-fill"></i>
+          </button>
+          @if ($hasFilters)
+            <a href="{{ route('books.index') }}" class="btn btn-outline-secondary rounded-3 px-2" title="Clear filters" data-bs-toggle="tooltip">
+              <i class="bi bi-x-lg"></i>
+            </a>
+          @endif
         </div>
       </div>
-    </div>
+    </form>
 
     {{-- Live Eloquent Table --}}
     <div class="table-responsive">
@@ -152,9 +187,14 @@
           @empty
             <tr>
               <td colspan="7" class="text-center py-5 text-secondary">
-                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                <p class="mb-2 fw-semibold">No books found in the catalogue.</p>
-                <a href="{{ route('books.create') }}" class="btn btn-st-primary btn-sm px-3">Add your first book</a>
+                <i class="bi bi-search fs-2 d-block mb-2"></i>
+                @if ($hasFilters)
+                  <p class="mb-2 fw-semibold">No books match your current search or filters.</p>
+                  <a href="{{ route('books.index') }}" class="btn btn-outline-secondary btn-sm rounded-3 px-3">Clear all filters</a>
+                @else
+                  <p class="mb-2 fw-semibold">No books found in the catalogue.</p>
+                  <a href="{{ route('books.create') }}" class="btn btn-st-primary btn-sm px-3">Add your first book</a>
+                @endif
               </td>
             </tr>
           @endforelse
@@ -162,9 +202,18 @@
       </table>
     </div>
 
-    <div class="px-3 py-3 border-top d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" style="border-color: var(--st-border) !important; background: #fbfaf6;">
-      <small class="text-secondary">Showing {{ $books->count() }} {{ Str::plural('book', $books->count()) }} (sorted A&ndash;Z by title)</small>
-      <small class="text-secondary"><i class="bi bi-shield-check me-1"></i>Search, filters &amp; pagination activate in Batch 4</small>
+    {{-- Pagination Footer --}}
+    <div class="px-3 py-3 border-top d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2" style="border-color: var(--st-border) !important; background: #fbfaf6;">
+      <small class="text-secondary">
+        @if ($books->total() > 0)
+          Showing <strong>{{ $books->firstItem() }}&ndash;{{ $books->lastItem() }}</strong> of <strong>{{ $books->total() }}</strong> {{ Str::plural('book', $books->total()) }}
+        @else
+          Showing 0 books
+        @endif
+      </small>
+      <div>
+        {{ $books->links() }}
+      </div>
     </div>
   </div>
 @endsection

@@ -21,7 +21,7 @@ class CategoryController extends Controller
     }
 
     // Show a single category and its books
-    function show($slug) {
+    function show(string $slug) {
         $category = Category::where('slug', $slug)->firstOrFail();
         $category->load(['books.publisher']);
 
@@ -43,14 +43,14 @@ class CategoryController extends Controller
     }
 
     // Show edit category form
-    function edit($slug) {
+    function edit(string $slug) {
         $category = Category::where('slug', $slug)->firstOrFail();
 
         return view('categories.edit', compact('category'));
     }
 
     // Validate and update an existing category
-    function update($slug, Request $request) {
+    function update(string $slug, Request $request) {
         $category = Category::where('slug', $slug)->firstOrFail();
 
         $data = $request->validate([
@@ -68,7 +68,7 @@ class CategoryController extends Controller
     }
 
     // Delete a category (cascades to its books via DB foreign key)
-    function destroy($slug) {
+    function destroy(string $slug) {
         $category = Category::where('slug', $slug)->firstOrFail();
         $name = $category->name;
         $category->delete();
@@ -77,7 +77,7 @@ class CategoryController extends Controller
     }
 
     // Generate a unique slug within the 120-character column limit
-    private function generateUniqueSlug($name, $ignoreId = null) {
+    private function generateUniqueSlug(string $name, $ignoreId = null) {
         $baseSlug = rtrim(substr(Str::slug($name), 0, 110), '-');
         if ($baseSlug === '') {
             $baseSlug = 'category';

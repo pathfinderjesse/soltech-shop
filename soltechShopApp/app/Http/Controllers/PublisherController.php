@@ -21,7 +21,7 @@ class PublisherController extends Controller
     }
 
     // Show a single publisher and its books
-    function show($slug) {
+    function show(string $slug) {
         $publisher = Publisher::where('slug', $slug)->firstOrFail();
         $publisher->load(['books.category']);
 
@@ -45,14 +45,14 @@ class PublisherController extends Controller
     }
 
     // Show edit publisher form
-    function edit($slug) {
+    function edit(string $slug) {
         $publisher = Publisher::where('slug', $slug)->firstOrFail();
 
         return view('publishers.edit', compact('publisher'));
     }
 
     // Validate and update an existing publisher
-    function update($slug, Request $request) {
+    function update(string $slug, Request $request) {
         $publisher = Publisher::where('slug', $slug)->firstOrFail();
 
         $data = $request->validate([
@@ -72,7 +72,7 @@ class PublisherController extends Controller
     }
 
     // Delete a publisher (cascades to its books via DB foreign key)
-    function destroy($slug) {
+    function destroy(string $slug) {
         $publisher = Publisher::where('slug', $slug)->firstOrFail();
         $name = $publisher->name;
         $publisher->delete();
@@ -81,7 +81,7 @@ class PublisherController extends Controller
     }
 
     // Generate a unique slug within the 160-character column limit
-    private function generateUniqueSlug($name, $ignoreId = null) {
+    private function generateUniqueSlug(string $name, $ignoreId = null) {
         $baseSlug = rtrim(substr(Str::slug($name), 0, 150), '-');
         if ($baseSlug === '') {
             $baseSlug = 'publisher';

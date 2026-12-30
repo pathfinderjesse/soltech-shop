@@ -12,16 +12,71 @@ use App\Models\Publisher;
 
 class BookController extends Controller
 {
-    // Display all books with related category and publisher
-    function index() {
-        $books = Book::with(['category', 'publisher'])->orderBy('title')->get();
+    // Display paginated books with search, category, publisher, stock filters and safe sorting
+    function index(Request $request) {
+        $categories = Category::orderBy('name')->get();
+        $publishers = Publisher::orderBy('name')->get();
 
-        $totalTitles = $books->count();
-        $totalUnits  = $books->sum('stock');
-        $lowStock    = $books->whereBetween('stock', [1, 5])->count();
-        $outOfStock  = $books->where('stock', 0)->count();
+        // Store-wide KPIs (calculated across all records, not just the current page)
+        $totalTitles = Book::count();
+        $totalUnits  = Book::sum('stock');
+        $lowStock    = Book::whereBetween('stock', [1, 5])->count();
+        $outOfStock  = Book::where('stock', 0)->count();
 
-        return view('books.index', compact('books', 'totalTitles', 'totalUnits', 'lowStock', 'outOfStock'));
+        $query = Book::with(['category', 'publisher']);
+
+        // Grouped search keeps SQL precedence intact alongside category/publisher filters
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%' . $search . '%')
+                  ->orWhere('author', 'like', '%' . $search . '%')
+                  ->orWhere('isbn', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->input('category_id'));
+        }
+
+        if ($request->filled('publisher_id')) {
+            $query->where('publisher_id', $request->input('publisher_id'));
+        }
+
+        // Stock status filter
+        $stockFilter = $request->input('stock');
+        if ($stockFilter === 'in') {
+            $query->where('stock', '>', 5);
+        } elseif ($stockFilter === 'low') {
+            $query->whereBetween('stock', [1, 5]);
+        } elseif ($stockFilter === 'out') {
+            $query->where('stock', '=', 0);
+        }
+
+        // Whitelisted sort options (prevents arbitrary column injection in orderBy)
+        $sort = $request->input('sort', 'title_asc');
+        match ($sort) {
+            'title_desc' => $query->orderBy('title', 'desc'),
+            'price_asc'  => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            'stock_asc'  => $query->orderBy('stock', 'asc'),
+            'newest'     => $query->orderBy('created_at', 'desc'),
+            default      => $query->orderBy('title', 'asc'),
+        };
+
+        $books = $query->paginate(8)->appends($request->query());
+
+        $hasFilters = $request->filled('search')
+            || $request->filled('category_id')
+            || $request->filled('publisher_id')
+            || $request->filled('stock')
+            || ($sort !== 'title_asc');
+
+        return view('books.index', compact(
+            'books', 'categories', 'publishers',
+            'totalTitles', 'totalUnits', 'lowStock', 'outOfStock',
+            'sort', 'hasFilters'
+        ));
     }
 
     // Return the books create view with category and publisher options
@@ -33,7 +88,7 @@ class BookController extends Controller
     }
 
     // Display a single book by its unique slug (404 if not found)
-    function show($slug) {
+    function show(string $slug) {
         $book = Book::with(['category', 'publisher'])->where('slug', $slug)->firstOrFail();
 
         return view('books.show', compact('book'));
@@ -61,7 +116,7 @@ class BookController extends Controller
     }
 
     // Generate a unique SEO-friendly slug (appends -2, -3, etc. on collision)
-    private function generateUniqueSlug($title, $ignoreId = null) {
+    private function generateUniqueSlug(string $title, $ignoreId = null) {
         $baseSlug = Str::slug($title);
         if ($baseSlug === '') {
             $baseSlug = 'book';
@@ -85,7 +140,7 @@ class BookController extends Controller
     }
 
     // Display the edit form for an existing book
-    function edit($slug) {
+    function edit(string $slug) {
         $book = Book::where('slug', $slug)->firstOrFail();
         $categories = Category::orderBy('name')->get();
         $publishers = Publisher::orderBy('name')->get();
@@ -94,7 +149,7 @@ class BookController extends Controller
     }
 
     // Validate and update an existing book record
-    function update($slug, Request $request) {
+    function update(string $slug, Request $request) {
         $book = Book::where('slug', $slug)->firstOrFail();
 
         $data = $request->validate([
@@ -120,7 +175,7 @@ class BookController extends Controller
     }
 
     // Delete an existing book record
-    function destroy($slug) {
+    function destroy( string $slug) {
         $book = Book::where('slug', $slug)->firstOrFail();
         $title = $book->title;
         $book->delete();
