@@ -27,10 +27,23 @@
         @endif
 
         <div class="d-flex gap-2 mt-3 w-100" style="max-width: 220px;">
-          <button type="button" class="btn btn-outline-danger btn-sm flex-fill rounded-3" disabled>&minus;1 Sold</button>
-          <button type="button" class="btn btn-outline-success btn-sm flex-fill rounded-3" disabled>+1 Stock</button>
+          <form action="{{ route('books.stock', $book->slug) }}" method="POST" class="flex-fill">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="action" value="decrement">
+            <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-3" {{ $book->stock <= 0 ? 'disabled' : '' }}>
+              &minus;1 Sold
+            </button>
+          </form>
+          <form action="{{ route('books.stock', $book->slug) }}" method="POST" class="flex-fill">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="action" value="increment">
+            <button type="submit" class="btn btn-outline-success btn-sm w-100 rounded-3">
+              +1 Stock
+            </button>
+          </form>
         </div>
-        <small class="text-secondary mt-2 text-center">Quick stock buttons activate in Batch 4.</small>
       </div>
 
       <div class="col-12 col-md-8 col-lg-9">

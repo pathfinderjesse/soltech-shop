@@ -6,6 +6,7 @@ use App\Models\Book;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 use App\Models\Category;
 use App\Models\Publisher;
@@ -94,7 +95,7 @@ class BookController extends Controller
         return view('books.show', compact('book'));
     }
 
-    // Validate and store a new book record
+    // Validate and store a new book record (with optional cover image)
     function store(Request $request) {
         $data = $request->validate([
             'title'          => 'required|string|max:255',
@@ -104,9 +105,16 @@ class BookController extends Controller
             'stock'          => 'required|integer|min:0',
             'published_year' => 'nullable|integer|min:1450|max:' . (date('Y') + 1),
             'description'    => 'required|string',
+            'cover_image'    => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'category_id'    => 'required|exists:categories,id',
             'publisher_id'   => 'required|exists:publishers,id',
         ]);
+
+        if ($request->hasFile('cover_image')) {
+            $data['cover_image'] = $request->file('cover_image')->store('covers', 'public');
+        } else {
+            unset($data['cover_image']);
+        }
 
         $data['slug'] = $this->generateUniqueSlug($data['title']);
 
@@ -148,7 +156,7 @@ class BookController extends Controller
         return view('books.edit', compact('book', 'categories', 'publishers'));
     }
 
-    // Validate and update an existing book record
+    // Validate and update an existing book record (handles replacing or removing cover)
     function update(string $slug, Request $request) {
         $book = Book::where('slug', $slug)->firstOrFail();
 
@@ -160,9 +168,25 @@ class BookController extends Controller
             'stock'          => 'required|integer|min:0',
             'published_year' => 'nullable|integer|min:1450|max:' . (date('Y') + 1),
             'description'    => 'required|string',
+            'cover_image'    => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'remove_cover'   => 'nullable|boolean',
             'category_id'    => 'required|exists:categories,id',
             'publisher_id'   => 'required|exists:publishers,id',
         ]);
+
+        unset($data['remove_cover']);
+
+        if ($request->hasFile('cover_image')) {
+            if ($book->cover_image) {
+                Storage::disk('public')->delete($book->cover_image);
+            }
+            $data['cover_image'] = $request->file('cover_image')->store('covers', 'public');
+        } elseif ($request->boolean('remove_cover') && $book->cover_image) {
+            Storage::disk('public')->delete($book->cover_image);
+            $data['cover_image'] = null;
+        } else {
+            unset($data['cover_image']);
+        }
 
         // Regenerate unique slug only if the title changed
         if ($data['title'] !== $book->title) {
@@ -174,12 +198,38 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('message', 'Book has been updated successfully.');
     }
 
-    // Delete an existing book record
-    function destroy( string $slug) {
+    // Delete an existing book record and clean up any uploaded cover image
+    function destroy(string $slug) {
         $book = Book::where('slug', $slug)->firstOrFail();
         $title = $book->title;
+
+        if ($book->cover_image) {
+            Storage::disk('public')->delete($book->cover_image);
+        }
+
         $book->delete();
 
         return redirect()->route('books.index')->with('message', '"' . $title . '" has been deleted successfully.');
+    }
+
+    // Quickly adjust stock level by +1 or -1 from the book details page
+    function updateStock($slug, Request $request) {
+        $book = Book::where('slug', $slug)->firstOrFail();
+
+        $validated = $request->validate([
+            'action' => 'required|in:increment,decrement',
+        ]);
+
+        if ($validated['action'] === 'increment') {
+            $book->increment('stock');
+            return redirect()->back()->with('message', 'Added 1 unit to "' . $book->title . '". Stock is now ' . $book->stock . '.');
+        }
+
+        if ($book->stock <= 0) {
+            return redirect()->back()->with('error', '"' . $book->title . '" is already out of stock.');
+        }
+
+        $book->decrement('stock');
+        return redirect()->back()->with('message', 'Recorded 1 sale of "' . $book->title . '". Stock is now ' . $book->stock . '.');
     }
 }

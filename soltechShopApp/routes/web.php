@@ -50,3 +50,5 @@ Route::post('/publishers', [PublisherController::class, 'store'])->name('publish
 Route::get('/publishers/{slug}/edit', [PublisherController::class, 'edit'])->name('publishers.edit');
 Route::put('/publishers/{slug}', [PublisherController::class, 'update'])->name('publishers.update');
 Route::delete('/publishers/{slug}', [PublisherController::class, 'destroy'])->name('publishers.destroy');
+
+Route::patch('/books/{slug}/stock', [BookController::class, 'updateStock'])->name('books.stock');

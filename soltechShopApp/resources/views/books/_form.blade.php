@@ -71,8 +71,22 @@
   </div>
   <div class="col-12">
     <label for="cover_image" class="form-label fw-semibold">Cover Image <span class="text-secondary fw-normal">(Optional)</span></label>
-    <input type="file" id="cover_image" name="cover_image" class="form-control" accept=".jpg,.jpeg,.png,.webp" disabled>
-    <div class="form-text">Cover image upload will be enabled in Batch 4 (branch <code>22-cover-upload-and-stock</code>).</div>
+    <input type="file" id="cover_image" name="cover_image" class="form-control @error('cover_image') is-invalid @enderror" accept=".jpg,.jpeg,.png,.webp">
+    @error('cover_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    <div class="form-text">Accepted formats: JPG, JPEG, PNG, WEBP (max 2 MB).</div>
+
+    @if (isset($book) && $book->cover_image)
+      <div class="d-flex align-items-center gap-3 mt-3 p-2 rounded-3 border" style="border-color: var(--st-border) !important; background: #fbfaf6; max-width: 360px;">
+        <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="st-cover-thumb">
+        <div>
+          <div class="small fw-semibold">Current cover image</div>
+          <div class="form-check mt-1">
+            <input class="form-check-input" type="checkbox" value="1" id="remove_cover" name="remove_cover">
+            <label class="form-check-label small text-danger" for="remove_cover">Remove current cover</label>
+          </div>
+        </div>
+      </div>
+    @endif
   </div>
 </div>
 

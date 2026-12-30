@@ -19,7 +19,7 @@
           <small class="text-secondary">Fields marked with <span class="text-danger">*</span> are required.</small>
         </div>
         <div class="p-4">
-          <form action="{{ route('books.store') }}" method="POST" novalidate>
+          <form action="{{ route('books.store') }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             @include('books._form')
           </form>

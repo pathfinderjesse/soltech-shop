@@ -22,7 +22,7 @@
           <span class="st-badge st-badge-cat"><code>{{ $book->slug }}</code></span>
         </div>
         <div class="p-4">
-          <form action="{{ route('books.update', $book->slug) }}" method="POST" novalidate>
+          <form action="{{ route('books.update', $book->slug) }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             @method('PUT')
             @include('books._form')
