@@ -16,64 +16,67 @@
       <div class="st-card">
         <div class="st-card-header">
           <h2 class="h5 fw-bold mb-0 st-serif">Book Information</h2>
-          <small class="text-secondary">Preview template &mdash; full form submission &amp; validation will be wired in Batch 3.</small>
+          <small class="text-secondary">Fields marked with <span class="text-danger">*</span> are required.</small>
         </div>
         <div class="p-4">
-          <div class="row g-3">
-            <div class="col-md-8">
-              <label for="title" class="form-label fw-semibold">Title</label>
-              <input type="text" id="title" class="form-control" placeholder="e.g. Clean Code">
+          <form action="{{ route('books.store') }}" method="POST" novalidate>
+            @csrf
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label for="title" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Clean Code">
+              </div>
+              <div class="col-md-4">
+                <label for="isbn" class="form-label fw-semibold">ISBN</label>
+                <input type="text" id="isbn" name="isbn" class="form-control" placeholder="978-0132350884">
+              </div>
+              <div class="col-md-6">
+                <label for="author" class="form-label fw-semibold">Author <span class="text-danger">*</span></label>
+                <input type="text" id="author" name="author" class="form-control" placeholder="e.g. Robert C. Martin">
+              </div>
+              <div class="col-md-2">
+                <label for="price" class="form-label fw-semibold">Price (&euro;) <span class="text-danger">*</span></label>
+                <input type="number" id="price" name="price" step="0.01" min="0" class="form-control" placeholder="38.50">
+              </div>
+              <div class="col-md-2">
+                <label for="stock" class="form-label fw-semibold">Stock <span class="text-danger">*</span></label>
+                <input type="number" id="stock" name="stock" step="1" min="0" class="form-control" placeholder="10">
+              </div>
+              <div class="col-md-2">
+                <label for="published_year" class="form-label fw-semibold">Year</label>
+                <input type="number" id="published_year" name="published_year" class="form-control" placeholder="2024">
+              </div>
+              <div class="col-md-6">
+                <label for="category_id" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                <select id="category_id" name="category_id" class="form-select">
+                  <option value="">Select a category...</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="publisher_id" class="form-label fw-semibold">Publisher <span class="text-danger">*</span></label>
+                <select id="publisher_id" name="publisher_id" class="form-select">
+                  <option value="">Select a publisher...</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="description" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                <textarea id="description" name="description" rows="4" class="form-control" placeholder="Short book synopsis..."></textarea>
+              </div>
+              <div class="col-12">
+                <label for="cover_image" class="form-label fw-semibold">Cover Image <span class="text-secondary fw-normal">(Optional)</span></label>
+                <input type="file" id="cover_image" name="cover_image" class="form-control" accept=".jpg,.jpeg,.png,.webp" disabled>
+                <div class="form-text">Cover image upload will be enabled in Batch 4 (branch <code>22-cover-upload-and-stock</code>).</div>
+              </div>
             </div>
-            <div class="col-md-4">
-              <label for="isbn" class="form-label fw-semibold">ISBN</label>
-              <input type="text" id="isbn" class="form-control" placeholder="978-0132350884">
-            </div>
-            <div class="col-md-6">
-              <label for="author" class="form-label fw-semibold">Author</label>
-              <input type="text" id="author" class="form-control" placeholder="e.g. Robert C. Martin">
-            </div>
-            <div class="col-md-2">
-              <label for="price" class="form-label fw-semibold">Price (&euro;)</label>
-              <input type="number" id="price" step="0.01" class="form-control" placeholder="38.50">
-            </div>
-            <div class="col-md-2">
-              <label for="stock" class="form-label fw-semibold">Stock</label>
-              <input type="number" id="stock" class="form-control" placeholder="10">
-            </div>
-            <div class="col-md-2">
-              <label for="published_year" class="form-label fw-semibold">Year</label>
-              <input type="number" id="published_year" class="form-control" placeholder="2024">
-            </div>
-            <div class="col-md-6">
-              <label for="category_id" class="form-label fw-semibold">Category</label>
-              <select id="category_id" class="form-select">
-                <option selected>Select a category...</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label for="publisher_id" class="form-label fw-semibold">Publisher</label>
-              <select id="publisher_id" class="form-select">
-                <option selected>Select a publisher...</option>
-              </select>
-            </div>
-            <div class="col-12">
-              <label for="description" class="form-label fw-semibold">Description</label>
-              <textarea id="description" rows="4" class="form-control" placeholder="Short book synopsis..."></textarea>
-            </div>
-            <div class="col-12">
-              <label for="cover_image" class="form-label fw-semibold">Cover Image <span class="text-secondary fw-normal">(Optional)</span></label>
-              <input type="file" id="cover_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-              <div class="form-text">Accepted formats: JPG, PNG, WEBP (max 2 MB).</div>
-            </div>
-          </div>
 
-          <hr class="st-divider my-4">
-          <div class="d-flex justify-content-end gap-2">
-            <a href="{{ route('books.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
-            <button type="button" class="btn btn-st-primary px-4" disabled>
-              <i class="bi bi-check2-circle me-1"></i> Save Book (Batch 3)
-            </button>
-          </div>
+            <hr class="st-divider my-4">
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{{ route('books.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+              <button type="submit" class="btn btn-st-primary px-4">
+                <i class="bi bi-check2-circle me-1"></i> Save Book
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
