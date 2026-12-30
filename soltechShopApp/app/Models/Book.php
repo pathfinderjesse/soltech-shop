@@ -9,6 +9,16 @@ class Book extends Model
 {
     use HasFactory;
 
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function publisher()
+    {
+        return $this->belongsTo(Publisher::class);
+    }
+
     // Enable mass assignment
     protected $fillable = [
         'title',

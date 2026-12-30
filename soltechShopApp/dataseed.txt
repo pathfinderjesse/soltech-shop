@@ -1,0 +1,28 @@
+use App\Models\Category;
+use App\Models\Publisher;
+use App\Models\Book;
+
+// Paste these lines inside Tinker (php artisan tinker)
+$programming = Category::create(['name' => 'Programming', 'slug' => 'programming', 'description' => 'Core programming languages and coding craftsmanship.']);
+$webDev = Category::create(['name' => 'Web Development', 'slug' => 'web-development', 'description' => 'Backend and frontend web engineering guides.']);
+$softEng = Category::create(['name' => 'Software Engineering', 'slug' => 'software-engineering', 'description' => 'Architecture, design patterns and refactoring.']);
+$databases = Category::create(['name' => 'Databases', 'slug' => 'databases', 'description' => 'Relational SQL, indexing and data-intensive systems.']);
+
+$oreilly = Publisher::create(['name' => "O'Reilly Media", 'slug' => 'oreilly-media', 'email' => 'info@oreilly.com', 'website' => 'https://www.oreilly.com', 'address' => 'Sebastopol, CA']);
+$prentice = Publisher::create(['name' => 'Prentice Hall', 'slug' => 'prentice-hall', 'email' => 'books@prenticehall.com', 'website' => 'https://www.pearson.com', 'address' => 'New Jersey, USA']);
+$addison = Publisher::create(['name' => 'Addison-Wesley', 'slug' => 'addison-wesley', 'email' => 'sales@aw.com', 'website' => 'https://www.informit.com', 'address' => 'Boston, MA']);
+$manning = Publisher::create(['name' => 'Manning Publications', 'slug' => 'manning-publications', 'email' => 'hello@manning.com', 'website' => 'https://www.manning.com', 'address' => 'Shelter Island, NY']);
+
+$programming->books()->create(['title' => 'Clean Code', 'slug' => 'clean-code', 'author' => 'Robert C. Martin', 'isbn' => '978-0132350884', 'price' => 38.50, 'stock' => 14, 'published_year' => 2008, 'description' => 'A handbook of agile software craftsmanship covering readable, maintainable code.', 'publisher_id' => $prentice->id]);
+$programming->books()->create(['title' => 'The Pragmatic Programmer', 'slug' => 'the-pragmatic-programmer', 'author' => 'David Thomas', 'isbn' => '978-0135957059', 'price' => 41.90, 'stock' => 22, 'published_year' => 2019, 'description' => 'Practical techniques for writing adaptable, well-structured software.', 'publisher_id' => $addison->id]);
+$programming->books()->create(['title' => 'Grokking Algorithms', 'slug' => 'grokking-algorithms', 'author' => 'Aditya Bhargava', 'isbn' => '978-1617294136', 'price' => 34.00, 'stock' => 11, 'published_year' => 2016, 'description' => 'An illustrated guide to core algorithms and data structures.', 'publisher_id' => $manning->id]);
+
+$webDev->books()->create(['title' => 'Laravel: Up & Running', 'slug' => 'laravel-up-and-running', 'author' => 'Matt Stauffer', 'isbn' => '978-1098153267', 'price' => 44.00, 'stock' => 3, 'published_year' => 2023, 'description' => 'A comprehensive guide to building modern PHP web apps with Laravel.', 'publisher_id' => $oreilly->id]);
+$webDev->books()->create(['title' => 'PHP and MySQL for Beginners', 'slug' => 'php-and-mysql-for-beginners', 'author' => 'Luke Welling', 'isbn' => '978-1617298363', 'price' => 36.75, 'stock' => 16, 'published_year' => 2022, 'description' => 'Hands-on server-side scripting with PHP and relational MySQL databases.', 'publisher_id' => $manning->id]);
+
+$softEng->books()->create(['title' => 'Design Patterns', 'slug' => 'design-patterns', 'author' => 'Erich Gamma et al.', 'isbn' => '978-0201633610', 'price' => 52.00, 'stock' => 0, 'published_year' => 1994, 'description' => 'Classic reusable solutions to recurring object-oriented software design problems.', 'publisher_id' => $addison->id]);
+$softEng->books()->create(['title' => 'Refactoring', 'slug' => 'refactoring', 'author' => 'Martin Fowler', 'isbn' => '978-0134757599', 'price' => 46.00, 'stock' => 9, 'published_year' => 2018, 'description' => 'Improving the design of existing code safely through small tested steps.', 'publisher_id' => $addison->id]);
+$softEng->books()->create(['title' => 'Clean Architecture', 'slug' => 'clean-architecture', 'author' => 'Robert C. Martin', 'isbn' => '978-0134494166', 'price' => 39.95, 'stock' => 7, 'published_year' => 2017, 'description' => 'Principles for separating business rules from frameworks and databases.', 'publisher_id' => $prentice->id]);
+
+$databases->books()->create(['title' => 'Designing Data-Intensive Applications', 'slug' => 'designing-data-intensive-applications', 'author' => 'Martin Kleppmann', 'isbn' => '978-1491950357', 'price' => 49.50, 'stock' => 5, 'published_year' => 2017, 'description' => 'Foundations of reliable, scalable and maintainable data systems.', 'publisher_id' => $oreilly->id]);
+$databases->books()->create(['title' => 'Learning SQL', 'slug' => 'learning-sql', 'author' => 'Alan Beaulieu', 'isbn' => '978-1492056355', 'price' => 32.50, 'stock' => 2, 'published_year' => 2020, 'description' => 'Generate, manipulate and retrieve relational data using modern SQL.', 'publisher_id' => $oreilly->id]);

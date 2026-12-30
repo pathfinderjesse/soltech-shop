@@ -9,6 +9,11 @@ class Category extends Model
 {
     use HasFactory;
 
+    public function books()
+    {
+        return $this->hasMany(Book::class);
+    }
+
     // Enable Mass Assignment
     protected $fillable = ['name', 'slug', 'description'];
 }
