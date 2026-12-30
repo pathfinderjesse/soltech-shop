@@ -119,7 +119,12 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('message', 'Book has been updated successfully.');
     }
 
+    // Delete an existing book record
     function destroy($slug) {
-        return 'Delete Book: ' . $slug;
+        $book = Book::where('slug', $slug)->firstOrFail();
+        $title = $book->title;
+        $book->delete();
+
+        return redirect()->route('books.index')->with('message', '"' . $title . '" has been deleted successfully.');
     }
 }

@@ -125,6 +125,12 @@
       </div>
     </div>
 
+    {{-- Hidden Delete Form (submitted via .btn-delete handler in public/js/app.js) --}}
+    <form id="form-delete" method="POST" action="" style="display: none;">
+      @csrf
+      @method('DELETE')
+    </form>
+
     {{-- Bootstrap 5 Bundle (includes Popper, zero jQuery) + App JS --}}
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
