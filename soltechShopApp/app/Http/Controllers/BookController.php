@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use Illuminate\Http\Request;
 
+use App\Models\Category;
+use App\Models\Publisher;
+
 class BookController extends Controller
 {
     // Display all books with related category and publisher
@@ -19,9 +22,12 @@ class BookController extends Controller
         return view('books.index', compact('books', 'totalTitles', 'totalUnits', 'lowStock', 'outOfStock'));
     }
 
-    // Return the books create view
+    // Return the books create view with category and publisher options
     function create() {
-        return view('books.create');
+        $categories = Category::orderBy('name')->get();
+        $publishers = Publisher::orderBy('name')->get();
+
+        return view('books.create', compact('categories', 'publishers'));
     }
 
     // Display a single book by its unique slug (404 if not found)

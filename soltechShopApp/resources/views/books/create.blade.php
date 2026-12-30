@@ -50,12 +50,18 @@
                 <label for="category_id" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
                 <select id="category_id" name="category_id" class="form-select">
                   <option value="">Select a category...</option>
+                  @foreach ($categories as $category)
+                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="col-md-6">
                 <label for="publisher_id" class="form-label fw-semibold">Publisher <span class="text-danger">*</span></label>
                 <select id="publisher_id" name="publisher_id" class="form-select">
                   <option value="">Select a publisher...</option>
+                  @foreach ($publishers as $publisher)
+                    <option value="{{ $publisher->id }}">{{ $publisher->name }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="col-12">
