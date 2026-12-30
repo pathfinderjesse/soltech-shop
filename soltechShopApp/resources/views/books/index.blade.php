@@ -177,5 +177,9 @@
         </tbody>
       </table>
     </div>
+          <div class="px-3 py-3 border-top d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" style="border-color: var(--st-border) !important; background: #fbfaf6;">
+          <small class="text-secondary">Showing preview rows &mdash; live database count &amp; pagination coming next.</small>
+          <small class="text-secondary"><i class="bi bi-shield-check me-1"></i>Search &amp; filters activate in Batch 4</small>
+        </div>
   </div>
 @endsection
