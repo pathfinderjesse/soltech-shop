@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use Illuminate\Http\Request;
 
+use Illuminate\Support\Str;
+
 use App\Models\Category;
 use App\Models\Publisher;
 
@@ -37,8 +39,49 @@ class BookController extends Controller
         return view('books.show', compact('book'));
     }
 
+    // Validate and store a new book record
     function store(Request $request) {
-        return 'Store Book';
+        $data = $request->validate([
+            'title'          => 'required|string|max:255',
+            'author'         => 'required|string|max:255',
+            'isbn'           => 'nullable|string|max:20|unique:books,isbn',
+            'price'          => 'required|numeric|min:0|max:999999.99',
+            'stock'          => 'required|integer|min:0',
+            'published_year' => 'nullable|integer|min:1450|max:' . (date('Y') + 1),
+            'description'    => 'required|string',
+            'category_id'    => 'required|exists:categories,id',
+            'publisher_id'   => 'required|exists:publishers,id',
+        ]);
+
+        $data['slug'] = $this->generateUniqueSlug($data['title']);
+
+        Book::create($data);
+
+        return redirect()->route('books.index')->with('message', 'Book has been added successfully.');
+    }
+
+    // Generate a unique SEO-friendly slug (appends -2, -3, etc. on collision)
+    private function generateUniqueSlug($title, $ignoreId = null) {
+        $baseSlug = Str::slug($title);
+        if ($baseSlug === '') {
+            $baseSlug = 'book';
+        }
+
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (
+            Book::where('slug', $slug)
+                ->when($ignoreId, function ($query) use ($ignoreId) {
+                    $query->where('id', '!=', $ignoreId);
+                })
+                ->exists()
+        ) {
+            $slug = $baseSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 
     function edit($slug) {
