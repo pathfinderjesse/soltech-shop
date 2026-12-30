@@ -24,8 +24,11 @@ class BookController extends Controller
         return view('books.create');
     }
 
+    // Display a single book by its unique slug (404 if not found)
     function show($slug) {
-        return view('books.show', compact('slug'));
+        $book = Book::with(['category', 'publisher'])->where('slug', $slug)->firstOrFail();
+
+        return view('books.show', compact('book'));
     }
 
     function store(Request $request) {
